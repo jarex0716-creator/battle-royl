@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>JAREX SHOOTER</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  user-select:none;
+  touch-action:none;
+}
+
+body{
+  overflow:hidden;
+  background:#080808;
+  font-family:Arial,sans-serif;
+}
+
+#game{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  background:
+    linear-gradient(#17212b,#263238 55%,#151515);
+}
+
+/* Loading */
+#loading{
+  position:absolute;
+  inset:0;
+  z-index:20;
+  background:#080808;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+
+.logo{
+  font-size:42px;
+  font-weight:900;
+  letter-spacing:4px;
+}
+
+.created{
+  margin-top:8px;
+  color:#aaa;
+}
+
+.loader{
+  width:220px;
+  height:6px;
+  background:#333;
+  margin-top:25px;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.bar{
+  width:0;
+  height:100%;
+  background:white;
+  animation:load 2s forwards;
+}
+
+@keyframes load{
+  to{width:100%}
+}
+
+/* HUD */
+#hud{
+  position:absolute;
+  top:15px;
+  left:18px;
+  z-index:10;
+  color:white;
+  font-weight:bold;
+  text-shadow:0 2px 4px #000;
+}
+
+#score{
+  font-size:21px;
+}
+
+#health{
+  margin-top:6px;
+  font-size:16px;
+}
+
+/* PLAYER */
+#player{
+  position:absolute;
+  bottom:25px;
+  left:50%;
+  transform:translateX(-50%);
+  width:65px;
+  height:75px;
+  background:#3c78d8;
+  border-radius:18px 18px 8px 8px;
+  border:3px solid #111;
+  z-index:5;
+}
+
+#player:before{
+  content:"";
+  position:absolute;
+  width:28px;
+  height:28px;
+  background:#d7a878;
+  border-radius:50%;
+  top:-22px;
+  left:15px;
+  border:3px solid #111;
+}
+
+#gun{
+  position:absolute;
+  width:45px;
+  height:9px;
+  background:#222;
+  right:-32px;
+  top:28px;
+  border-radius:5px;
+}
+
+/* ENEMY */
+.enemy{
+  position:absolute;
+  width:55px;
+  height:65px;
+  background:#c0392b;
+  border:3px solid #111;
+  border-radius:15px 15px 8px 8px;
+  z-index:4;
+}
+
+.enemy:before{
+  content:"";
+  position:absolute;
+  width:25px;
+  height:25px;
+  background:#d7a878;
+  border-radius:50%;
+  top:-20px;
+  left:12px;
+  border:3px solid #111;
+}
+
+/* BULLET */
+.bullet{
+  position:absolute;
+  width:6px;
+  height:18px;
+  background:#fff;
+  border-radius:5px;
+  z-index:8;
+  box-shadow:0 0 10px #fff;
+}
+
+/* AIM */
+#crosshair{
+  position:absolute;
+  width:55px;
+  height:55px;
+  border:2px solid #fff;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:9;
+  opacity:.8;
+}
+
+#crosshair:before,
+#crosshair:after{
+  content:"";
+  position:absolute;
+  background:white;
+}
+
+#crosshair:before{
+  width:2px;
+  height:75px;
+  left:25px;
+  top:-12px;
+}
+
+#crosshair:after{
+  height:2px;
+  width:75px;
+  top:25px;
+  left:-12px;
+}
+
+/* Fire */
+#fire{
+  position:absolute;
+  right:25px;
+  bottom:25px;
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  border:2px solid #ffffff88;
+  background:#ffffff20;
+  color:white;
+  font-size:18px;
+  font-weight:bold;
+  z-index:12;
+}
+
+/* Game Over */
+#gameover{
+  position:absolute;
+  inset:0;
+  z-index:30;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:#000b;
+  color:white;
+}
+
+#gameover h1{
+  font-size:40px;
+}
+
+#final{
+  margin:12px;
+  font-size:20px;
+}
+
+#restart{
+  padding:13px 28px;
+  border:0;
+  border-radius:10px;
+  font-weight:bold;
+  font-size:17px;
+}
+
+/* Portrait */
+#rotate{
+  display:none;
+  position:absolute;
+  inset:0;
+  z-index:100;
+  background:#080808;
+  color:white;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-size:20px;
+}
+
+@media(max-width:700px) and (orientation:portrait){
+  #rotate{
+    display:flex;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+  <div id="rotate">
+    📱<br><br>
+    Phone ko landscape mode me rotate karo
+  </div>
+
+  <div id="loading">
+    <div class="logo">JAREX SHOOTER</div>
+    <div class="created">Created by Joydeep</div>
+    <div class="loader">
+      <div class="bar"></div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div id="score">SCORE: 0</div>
+    <div id="health">HEALTH: 100</div>
+  </div>
+
+  <div id="crosshair"></div>
+
+  <div id="player">
+    <div id="gun"></div>
+  </div>
+
+  <button id="fire">FIRE</button>
+
+  <div id="gameover">
+    <h1>GAME OVER</h1>
+    <div id="final">Score: 0</div>
+    <button id="restart">PLAY AGAIN</button>
+  </div>
+
+</div>
+
+<script>
+
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const crosshair = document.getElementById("crosshair");
+const fire = document.getElementById("fire");
+const scoreText = document.getElementById("score");
+const healthText = document.getElementById("health");
+const gameover = document.getElementById("gameover");
+const final = document.getElementById("final");
+const restart = document.getElementById("restart");
+const loading = document.getElementById("loading");
+
+let score = 0;
+let health = 100;
+let enemies = [];
+let bullets = [];
+let running = false;
+let spawnTimer = 0;
+let lastShot = 0;
+
+let aimX = innerWidth / 2;
+let aimY = innerHeight / 2;
+
+/* Aim */
+function moveAim(x,y){
+  aimX=x;
+  aimY=y;
+
+  crosshair.style.left=(x-27)+"px";
+  crosshair.style.top=(y-27)+"px";
+}
+
+game.addEventListener("touchmove",e=>{
+  const t=e.touches[0];
+  moveAim(t.clientX,t.clientY);
+});
+
+game.addEventListener("mousemove",e=>{
+  moveAim(e.clientX,e.clientY);
+});
+
+/* Enemy */
+function createEnemy(){
+
+  const enemy=document.createElement("div");
+  enemy.className="enemy";
+
+  const x=Math.random()*(innerWidth-80)+20;
+
+  enemy.style.left=x+"px";
+  enemy.style.top="-80px";
+
+  game.appendChild(enemy);
+
+  enemies.push({
+    el:enemy,
+    x:x,
+    y:-80,
+    speed:1.5+Math.random()*1.5
+  });
+}
+
+/* Shoot */
+function shoot(){
+
+  if(!running) return;
+
+  const now=Date.now();
+
+  if(now-lastShot<180) return;
+
+  lastShot=now;
+
+  const p=player.getBoundingClientRect();
+
+  const bullet=document.createElement("div");
+  bullet.className="bullet";
+
+  let x=p.left+p.width/2;
+  let y=p.top;
+
+  bullet.style.left=x+"px";
+  bullet.style.top=y+"px";
+
+  game.appendChild(bullet);
+
+  bullets.push({
+    el:bullet,
+    x:x,
+    y:y
+  });
+}
+
+fire.addEventListener("touchstart",e=>{
+  e.preventDefault();
+  shoot();
+});
+
+fire.addEventListener("mousedown",shoot);
+
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space") shoot();
+});
+
+/* Hit detection */
+function hit(a,b){
+
+  const ar=a.getBoundingClientRect();
+  const br=b.getBoundingClientRect();
+
+  return !(
+    ar.right<br.left ||
+    ar.left>br.right ||
+    ar.bottom<br.top ||
+    ar.top>br.bottom
+  );
+}
+
+/* Game loop */
+function loop(){
+
+  if(!running) return;
+
+  spawnTimer++;
+
+  if(spawnTimer>45){
+    createEnemy();
+    spawnTimer=0;
+  }
+
+  /* Bullets */
+  bullets.forEach((b,i)=>{
+
+    b.y-=11;
+    b.el.style.top=b.y+"px";
+
+    if(b.y<-30){
+      b.el.remove();
+      bullets.splice(i,1);
+      return;
+    }
+
+    enemies.forEach((enemy,j)=>{
+
+      if(hit(b.el,enemy.el)){
+
+        b.el.remove();
+        enemy.el.remove();
+
+        bullets.splice(i,1);
+        enemies.splice(j,1);
+
+        score++;
+        scoreText.textContent="SCORE: "+score;
+      }
+
+    });
+
+  });
+
+  /* Enemies */
+  enemies.forEach((enemy,i)=>{
+
+    enemy.y+=enemy.speed;
+
+    enemy.el.style.top=enemy.y+"px";
+
+    if(hit(player,enemy.el)){
+
+      enemy.el.remove();
+      enemies.splice(i,1);
+
+      health-=20;
+
+      if(health<0) health=0;
+
+      healthText.textContent="HEALTH: "+health;
+
+      if(health<=0){
+        endGame();
+      }
+    }
+
+    if(enemy.y>innerHeight+100){
+
+      enemy.el.remove();
+      enemies.splice(i,1);
